@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Piloto prueba</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background-color: #F3E5F5;
+    margin: 0;
+    padding: 15px;
+}
+
+.login, .contenedor {
+    max-width: 420px;
+    margin: auto;
+    background: #FFFFFF;
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+h1, h2 {
+    text-align: center;
+    color: #6A1B9A;
+}
+
+label {
+    font-weight: bold;
+    color: #6A1B9A;
+    margin-top: 10px;
+    display: block;
+}
+
+input, select, button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border-radius: 8px;
+    border: 1px solid #B39DDB;
+    font-size: 16px;
+}
+
+input:focus, select:focus {
+    outline: none;
+    background-color: #EDE7F6;
+    border-color: #6A1B9A;
+}
+
+button {
+    background-color: #6A1B9A;
+    color: white;
+    border: none;
+    margin-top: 12px;
+}
+
+button.danger {
+    background-color: #B71C1C;
+}
+
+img {
+    max-width: 80px;
+    margin-bottom: 10px;
+}
+
+table {
+    width: 100%;
+    margin-top: 15px;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+th, td {
+    border: 1px solid #CE93D8;
+    padding: 6px;
+    text-align: center;
+}
+
+th {
+    background-color: #6A1B9A;
+    color: white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login" id="login">
+    <h2>Acceso al sistema</h2>
+    <label>Contraseña</label>
+    <input type="password" id="password">
+    <button onclick="acceder()">Ingresar</button>
+</div>
+
+<div class="contenedor" id="app" style="display:none;">
+    <img id="preview" style="display:none;">
+    <h1>Piloto prueba</h1>
+    <p style="text-align:center;color:#555;">Formulario institucional offline</p>
+
+    <label>Adjuntar imagen</label>
+    <input type="file" accept="image/*" onchange="mostrarImagen(event)">
+
+    <label>Nombre *</label>
+    <input type="text" id="nombre" required>
+
+    <label>Edad *</label>
+    <input type="number" id="edad" required>
+
+    <label>Fecha de la entrevista *</label>
+    <input type="date" id="fecha" required>
+
+    <label>Color *</label>
+    <select id="color" required>
+        <option value="">Seleccione</option>
+        <option>Rojo</option>
+        <option>Verde</option>
+        <option>Azul</option>
+        <option>Amarillo</option>
+    </select>
+
+    <button onclick="guardar()">Guardar</button>
+
+    <label>Filtrar por fecha</label>
+    <input type="date" id="filtro" onchange="mostrarDatos()">
+
+    <button onclick="exportarExcel()">Exportar a Excel</button>
+    <button class="danger" onclick="borrarTodo()">Borrar registros</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Edad</th>
+                <th>Fecha</th>
+                <th>Color</th>
+            </tr>
+        </thead>
+        <tbody id="tabla"></tbody>
+    </table>
+</div>
+
+<script>
+const CLAVE = "1234"; // puedes cambiarla
+
+function acceder() {
+    if (password.value === CLAVE) {
+        login.style.display = "none";
+        app.style.display = "block";
+    } else {
+        alert("Contraseña incorrecta");
+    }
+}
+
+function mostrarImagen(e) {
+    preview.src = URL.createObjectURL(e.target.files[0]);
+    preview.style.display = "block";
+}
+
+function guardar() {
+    if (!nombre.value || !edad.value || !fecha.value || !color.value) {
+        alert("Todos los campos son obligatorios");
+        return;
+    }
+
+    const registros = JSON.parse(localStorage.getItem("registros")) || [];
+    registros.push({
+        nombre: nombre.value,
+        edad: edad.value,
+        fecha: fecha.value,
+        color: color.value
+    });
+    localStorage.setItem("registros", JSON.stringify(registros));
+    mostrarDatos();
+    alert("Registro guardado correctamente");
+}
+
+function mostrarDatos() {
+    const registros = JSON.parse(localStorage.getItem("registros")) || [];
+    const filtro = document.getElementById("filtro").value;
+    tabla.innerHTML = "";
+
+    registros.filter(r => !filtro || r.fecha === filtro)
+    .forEach(r => {
+        tabla.innerHTML += `<tr>
+            <td>${r.nombre}</td>
+            <td>${r.edad}</td>
+            <td>${r.fecha}</td>
+            <td>${r.color}</td>
+        </tr>`;
+    });
+}
+
+function exportarExcel() {
+    let csv = "Nombre,Edad,Fecha,Color\n";
+    const registros = JSON.parse(localStorage.getItem("registros")) || [];
+    registros.forEach(r => {
+        csv += `${r.nombre},${r.edad},${r.fecha},${r.color}\n`;
+    });
+
+    const blob = new Blob([csv], { type: "text/csv" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "piloto_prueba.csv";
+    link.click();
+}
+
+function borrarTodo() {
+    if (confirm("¿Desea borrar todos los registros?")) {
+        localStorage.removeItem("registros");
+        mostrarDatos();
+    }
+}
+
+mostrarDatos();
+</script>
+
+</body>
+</html>
